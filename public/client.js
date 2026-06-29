@@ -68,21 +68,20 @@ socket.on('waiting', () => {
 socket.on('game-start', ({ symbol }) => {
   mySymbol = symbol;
   myTurn = symbol === 'X';
-  setSearching(false);
+  findGameBtn.classList.remove('searching'); // remove spinner, but keep button disabled during game
   const cls = `turn-${myTurn ? mySymbol.toLowerCase() : 'x'}${myTurn ? ' my-turn' : ''}`;
   setStatus(myTurn ? `Your turn (${mySymbol})` : "Opponent's turn (X goes first)", cls);
   setBoardActive(myTurn);
 });
 
-socket.on('move-made', ({ index, symbol }) => {
+socket.on('move-made', ({ index, symbol, nextTurn }) => {
   const cell = cells[index];
   cell.textContent = symbol;
   cell.classList.add(symbol.toLowerCase());
   cell.disabled = true;
 
-  myTurn = symbol !== mySymbol;
-  const activeSymbol = myTurn ? mySymbol : (mySymbol === 'X' ? 'O' : 'X');
-  const cls = `turn-${activeSymbol.toLowerCase()}${myTurn ? ' my-turn' : ''}`;
+  myTurn = nextTurn === mySymbol;
+  const cls = nextTurn ? `turn-${nextTurn.toLowerCase()}${myTurn ? ' my-turn' : ''}` : '';
   setStatus(myTurn ? `Your turn (${mySymbol})` : "Opponent's turn", cls);
   setBoardActive(myTurn);
 });
